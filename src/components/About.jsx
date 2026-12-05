@@ -12,8 +12,10 @@ const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>';
 export default function About() {
   const sectionRef = useRef(null);
   const headlineRef = useRef(null);
-  const subRef = useRef(null);
-  const portraitRef = useRef(null);
+  const topPortraitRef = useRef(null);
+  const flipCardRef = useRef(null);
+  const detailsLeftRef = useRef(null);
+  const detailsRightRef = useRef(null);
   const reducedMotion = useReducedMotion();
   const currentYear = new Date().getFullYear();
 
@@ -53,48 +55,69 @@ export default function About() {
         },
       });
 
-      if (subRef.current) {
+      if (topPortraitRef.current) {
         tl.fromTo(
-          subRef.current,
-          { y: 16, opacity: 0.2 },
-          { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out' },
-          0.25
-        );
-      }
-
-      if (portraitRef.current) {
-        tl.fromTo(
-          portraitRef.current,
-          { y: 20, opacity: 0.3 },
+          topPortraitRef.current,
+          { y: 24, opacity: 0.2 },
           { y: 0, opacity: 1, duration: 0.7, ease: 'power2.out' },
           0.2
         );
-
-        // Smooth scroll-linked parallax & subtle scale as you scroll past About
-        gsap.to(portraitRef.current, {
-          y: -36,
-          scale: 0.95,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          },
-        });
       }
 
-      if (el) {
-        gsap.to(el, {
-          y: -22,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          },
-        });
+      // 3D flip of the cartoon portrait when scrolling down to About details
+      if (flipCardRef.current) {
+        gsap.fromTo(
+          flipCardRef.current,
+          { rotateY: -180, scale: 0.88, opacity: 0.35 },
+          {
+            rotateY: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: flipCardRef.current,
+              start: 'top 82%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      if (detailsLeftRef.current) {
+        gsap.fromTo(
+          detailsLeftRef.current,
+          { x: -24, opacity: 0.15 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: detailsLeftRef.current,
+              start: 'top 82%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      if (detailsRightRef.current) {
+        gsap.fromTo(
+          detailsRightRef.current,
+          { x: 24, opacity: 0.15 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: detailsRightRef.current,
+              start: 'top 82%',
+              once: true,
+            },
+          }
+        );
       }
     }, sectionRef);
 
@@ -105,42 +128,84 @@ export default function About() {
   }, [fullHeadline, reducedMotion]);
 
   return (
-    <section
-      ref={sectionRef}
-      id="about"
-      aria-labelledby="about-heading"
-      className="mx-auto flex min-h-screen max-w-content flex-col justify-between px-6 pb-14 pt-28 lg:px-10 lg:pb-20 lg:pt-36"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6 text-xs font-mono uppercase tracking-[0.2em] text-ink-muted sm:text-sm">
-        <span>{profile.tag}</span>
-        <span>
-          ©{currentYear} {profile.name}
-        </span>
-      </div>
-
-      <div className="my-auto grid grid-cols-1 items-center gap-10 py-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-8">
-          <p className="mb-4 text-sm font-medium uppercase tracking-[0.22em] text-ink-muted">
+    <section ref={sectionRef} id="about" aria-labelledby="about-heading">
+      {/* Top centered editorial hero matching reference */}
+      <div className="mx-auto flex min-h-screen max-w-content flex-col justify-between px-6 pb-12 pt-28 lg:px-10 lg:pt-32">
+        <div className="my-auto flex flex-col items-center text-center">
+          <p className="mb-3 text-xs font-mono uppercase tracking-[0.22em] text-ink-subtle">
             {profile.title}
           </p>
           <h1
             id="about-heading"
             ref={headlineRef}
-            className="font-bold uppercase leading-[0.95] tracking-[-0.04em] text-ink"
-            style={{ fontSize: 'clamp(2.4rem, 6.8vw, 6rem)' }}
+            className="max-w-5xl font-bold uppercase leading-[0.94] tracking-[-0.04em] text-ink"
+            style={{ fontSize: 'clamp(2.4rem, 7.2vw, 6.2rem)' }}
           >
             {fullHeadline}
           </h1>
-          <div ref={subRef}>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
-              {profile.intro}
+
+          <div
+            ref={topPortraitRef}
+            className="mt-8 w-full max-w-[230px] overflow-hidden rounded-xl border border-line bg-neutral-100 sm:max-w-[260px]"
+          >
+            <img
+              src={saitejaPassport}
+              alt={profile.portraitAlt}
+              width={280}
+              height={360}
+              className="aspect-[7/9] w-full object-cover object-top"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-6 text-xs font-mono uppercase tracking-[0.18em] text-ink-muted sm:text-sm">
+          <span>©{currentYear}</span>
+          <span>{profile.tag}</span>
+        </div>
+      </div>
+
+      {/* Scroll-down About details with 3D portrait flip */}
+      <div className="mx-auto max-w-content border-t border-line px-6 py-24 lg:px-10 lg:py-32">
+        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-10">
+          <div ref={detailsLeftRef} className="md:col-span-4">
+            <h2 className="text-4xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
+              Hi, I&apos;m
+              <br />
+              {profile.shortName}.
+            </h2>
+            <p className="mt-4 text-base font-medium text-ink">
+              Software Engineer &amp; B.Tech ECE Student.
             </p>
+            <p className="mt-6 text-xs font-mono uppercase tracking-[0.16em] text-ink-subtle">
+              Anurag University · Hyderabad, India
+            </p>
+          </div>
+
+          <div className="flex justify-center md:col-span-4" style={{ perspective: '1100px' }}>
+            <div
+              ref={flipCardRef}
+              style={{ transformStyle: 'preserve-3d' }}
+              className="w-full max-w-[240px] overflow-hidden rounded-2xl border border-line bg-neutral-100 shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+            >
+              <img
+                src={saitejaPassport}
+                alt={profile.portraitAlt}
+                width={280}
+                height={360}
+                loading="lazy"
+                className="aspect-[7/9] w-full object-cover object-top"
+              />
+            </div>
+          </div>
+
+          <div ref={detailsRightRef} className="md:col-span-4">
+            <p className="text-base leading-relaxed text-ink-muted sm:text-lg">{profile.intro}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
                 href="#projects"
                 className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-surface transition-transform hover:scale-[1.02]"
               >
-                View Projects
+                Explore Projects
               </a>
               <a
                 href="#contact"
@@ -151,23 +216,6 @@ export default function About() {
             </div>
           </div>
         </div>
-
-        <div ref={portraitRef} className="lg:col-span-4 lg:flex lg:justify-end">
-          <div className="mx-auto w-full max-w-[260px] overflow-hidden rounded-2xl border border-line bg-neutral-100 lg:mx-0">
-            <img
-              src={saitejaPassport}
-              alt={profile.portraitAlt}
-              width={280}
-              height={360}
-              className="aspect-[7/9] w-full object-cover object-top"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em] text-ink-subtle">
-        <span>Scroll to explore</span>
-        <span>B.Tech ECE · Open Source</span>
       </div>
     </section>
   );
