@@ -30,23 +30,20 @@ export default function App() {
 
     const ctx = gsap.context(() => {
       const revealEls = gsap.utils.toArray('[data-reveal]');
-      revealEls.forEach((el, index) => {
-        gsap.fromTo(
-          el,
-          { y: 20, opacity: 0.15 },
-          {
+      gsap.set(revealEls, { y: 28, opacity: 0.15 });
+
+      ScrollTrigger.batch(revealEls, {
+        start: 'top 88%',
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
             y: 0,
             opacity: 1,
-            duration: 0.55,
-            delay: (index % 3) * 0.1,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 88%',
-              once: true,
-            },
-          }
-        );
+            duration: 0.65,
+            stagger: 0.09,
+            ease: 'power3.out',
+            overwrite: true,
+          }),
       });
     }, container);
 

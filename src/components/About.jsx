@@ -1,12 +1,16 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import saitejaPassport from '../assets/saiteja-passport.png';
 import { profile } from '../data/content';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
+gsap.registerPlugin(ScrollTrigger);
+
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>';
 
 export default function About() {
+  const sectionRef = useRef(null);
   const headlineRef = useRef(null);
   const subRef = useRef(null);
   const portraitRef = useRef(null);
@@ -65,8 +69,34 @@ export default function About() {
           { y: 0, opacity: 1, duration: 0.7, ease: 'power2.out' },
           0.2
         );
+
+        // Smooth scroll-linked parallax & subtle scale as you scroll past About
+        gsap.to(portraitRef.current, {
+          y: -36,
+          scale: 0.95,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
       }
-    });
+
+      if (el) {
+        gsap.to(el, {
+          y: -22,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+    }, sectionRef);
 
     return () => {
       ctx.revert();
@@ -76,6 +106,7 @@ export default function About() {
 
   return (
     <section
+      ref={sectionRef}
       id="about"
       aria-labelledby="about-heading"
       className="mx-auto flex min-h-screen max-w-content flex-col justify-between px-6 pb-14 pt-28 lg:px-10 lg:pb-20 lg:pt-36"
