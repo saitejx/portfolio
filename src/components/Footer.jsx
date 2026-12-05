@@ -210,9 +210,6 @@ function InkCharacter({ fig, bobDelay = '0s' }) {
 export default function Footer() {
   const footerRef = useRef(null);
   const wordmarkRef = useRef(null);
-  const backCrowdRef = useRef(null);
-  const midCrowdRef = useRef(null);
-  const frontCrowdRef = useRef(null);
   const heroFigRef = useRef(null);
   const reducedMotion = useReducedMotion();
   const currentYear = new Date().getFullYear();
@@ -220,8 +217,6 @@ export default function Footer() {
   useEffect(() => {
     const footerEl = footerRef.current;
     if (!footerEl || reducedMotion) return undefined;
-
-    const motionNodes = Array.from(footerEl.querySelectorAll('.crowd-motion'));
 
     const ctx = gsap.context(() => {
       // Wordmark fade-in
@@ -242,62 +237,6 @@ export default function Footer() {
           }
         );
       }
-
-      // Back row walks left-to-right behind Saiteja
-      if (backCrowdRef.current) {
-        gsap.fromTo(
-          backCrowdRef.current,
-          { x: -1200 },
-          {
-            x: 0,
-            duration: 38,
-            repeat: -1,
-            ease: 'none',
-          }
-        );
-      }
-
-      // Mid row walks right-to-left at a slower independent pace
-      if (midCrowdRef.current) {
-        gsap.fromTo(
-          midCrowdRef.current,
-          { x: 0 },
-          {
-            x: -1200,
-            duration: 31,
-            repeat: -1,
-            ease: 'none',
-          }
-        );
-      }
-
-      // Front row walks right-to-left in front of Saiteja's lower body
-      if (frontCrowdRef.current) {
-        gsap.fromTo(
-          frontCrowdRef.current,
-          { x: 0 },
-          {
-            x: -1200,
-            duration: 23,
-            repeat: -1,
-            ease: 'none',
-          }
-        );
-      }
-
-      // Natural walking bob on each pedestrian while Saiteja stands still in the middle-back
-      motionNodes.forEach((node, idx) => {
-        gsap.to(node, {
-          y: -4 - (idx % 3) * 1.5,
-          rotation: (idx % 2 === 0 ? 1 : -1) * 0.8,
-          transformOrigin: '50% 100%',
-          duration: 0.65 + (idx % 4) * 0.14,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          delay: (idx % 5) * 0.12,
-        });
-      });
     }, footerRef);
 
     return () => ctx.revert();
