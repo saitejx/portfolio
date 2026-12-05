@@ -33,6 +33,53 @@
   }
 }
 
+@keyframes crowd-scroll-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes crowd-scroll-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes crowd-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.crowd-track-left {
+  animation: crowd-scroll-left 22s linear infinite;
+  will-change: transform;
+}
+
+.crowd-track-left-mid {
+  animation: crowd-scroll-left 30s linear infinite;
+  will-change: transform;
+}
+
+.crowd-track-right {
+  animation: crowd-scroll-right 36s linear infinite;
+  will-change: transform;
+}
+
+.crowd-bob {
+  animation: crowd-bob 0.85s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

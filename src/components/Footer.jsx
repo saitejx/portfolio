@@ -33,7 +33,7 @@ const FRONT_TRACK = [
   { id: 'f9', x: 1090, y: 252, scale: 0.71, row: 'front', hair: 'long', outfit: 'tshirt', glasses: false, beard: false },
 ];
 
-function InkCharacter({ fig }) {
+function InkCharacter({ fig, bobDelay = '0s' }) {
   const isBack = fig.row === 'back';
   const strokeColor = isBack ? '#404040' : '#0A0A0A';
   const fillDark = isBack ? '#404040' : '#0A0A0A';
@@ -41,7 +41,8 @@ function InkCharacter({ fig }) {
   return (
     <g transform={`translate(${fig.x}, ${fig.y}) scale(${fig.scale})`}>
       <g
-        className="crowd-motion"
+        className="crowd-motion crowd-bob"
+        style={{ animationDelay: bobDelay }}
         data-row={fig.row}
         stroke={strokeColor}
         strokeWidth={isBack ? '2' : '2.4'}
@@ -377,40 +378,72 @@ export default function Footer() {
             {profile.footerWordmark}.
           </div>
 
-          {/* Back row SVG (walking left-to-right behind Saiteja) */}
-          <div className="relative z-10 flex w-full justify-center">
-            <svg
-              viewBox="0 0 1200 310"
-              width="1200"
-              height="310"
-              role="img"
-              aria-label="Animated editorial ink crowd walking around Telukutla Saiteja"
-              className="h-auto w-[920px] max-w-none shrink-0 md:w-full"
-            >
-              <g ref={backCrowdRef} opacity="0.55">
-                {BACK_TRACK.filter((_, i) => i % 2 === 0).map((fig) => (
-                  <InkCharacter key={fig.id} fig={fig} />
-                ))}
-                <g transform="translate(1200, 0)">
-                  {BACK_TRACK.filter((_, i) => i % 2 === 0).map((fig) => (
-                    <InkCharacter key={`${fig.id}-dup`} fig={fig} />
+          {/* Back row (walking left-to-right behind Saiteja) */}
+          <div className="relative z-10 w-full overflow-hidden">
+            <div className="crowd-track-right flex w-[200%]">
+              <svg
+                viewBox="0 0 1200 310"
+                width="1200"
+                height="310"
+                role="img"
+                aria-label="Animated editorial ink crowd walking around Telukutla Saiteja"
+                className="h-auto w-1/2 shrink-0"
+              >
+                <g opacity="0.55">
+                  {BACK_TRACK.filter((_, i) => i % 2 === 0).map((fig, idx) => (
+                    <InkCharacter key={fig.id} fig={fig} bobDelay={`${(idx * 0.15).toFixed(2)}s`} />
                   ))}
                 </g>
-              </g>
-              <g ref={midCrowdRef} opacity="0.8">
-                {BACK_TRACK.filter((_, i) => i % 2 === 1).map((fig) => (
-                  <InkCharacter key={fig.id} fig={fig} />
-                ))}
-                <g transform="translate(1200, 0)">
-                  {BACK_TRACK.filter((_, i) => i % 2 === 1).map((fig) => (
-                    <InkCharacter key={`${fig.id}-dup`} fig={fig} />
+              </svg>
+              <svg
+                viewBox="0 0 1200 310"
+                width="1200"
+                height="310"
+                aria-hidden="true"
+                className="h-auto w-1/2 shrink-0"
+              >
+                <g opacity="0.55">
+                  {BACK_TRACK.filter((_, i) => i % 2 === 0).map((fig, idx) => (
+                    <InkCharacter key={`${fig.id}-dup`} fig={fig} bobDelay={`${(idx * 0.15).toFixed(2)}s`} />
                   ))}
                 </g>
-              </g>
-            </svg>
+              </svg>
+            </div>
           </div>
 
-          {/* Saiteja standing still in the middle-back, raised clearly above the crowd */}
+          {/* Mid row (walking right-to-left around Saiteja) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 w-full overflow-hidden">
+            <div className="crowd-track-left-mid flex w-[200%]">
+              <svg
+                viewBox="0 0 1200 310"
+                width="1200"
+                height="310"
+                aria-hidden="true"
+                className="h-auto w-1/2 shrink-0"
+              >
+                <g opacity="0.82">
+                  {BACK_TRACK.filter((_, i) => i % 2 === 1).map((fig, idx) => (
+                    <InkCharacter key={fig.id} fig={fig} bobDelay={`${(idx * 0.18).toFixed(2)}s`} />
+                  ))}
+                </g>
+              </svg>
+              <svg
+                viewBox="0 0 1200 310"
+                width="1200"
+                height="310"
+                aria-hidden="true"
+                className="h-auto w-1/2 shrink-0"
+              >
+                <g opacity="0.82">
+                  {BACK_TRACK.filter((_, i) => i % 2 === 1).map((fig, idx) => (
+                    <InkCharacter key={`${fig.id}-dup`} fig={fig} bobDelay={`${(idx * 0.18).toFixed(2)}s`} />
+                  ))}
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          {/* Saiteja standing still in the middle-back */}
           <div
             ref={heroFigRef}
             className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 sm:bottom-5 md:bottom-6"
@@ -425,27 +458,34 @@ export default function Footer() {
             />
           </div>
 
-          {/* Front row SVG (walking right-to-left across foreground) */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex w-full justify-center">
-            <svg
-              viewBox="0 0 1200 310"
-              width="1200"
-              height="310"
-              aria-hidden="true"
-              className="h-auto w-[920px] max-w-none shrink-0 md:w-full"
-            >
-              <g ref={frontCrowdRef}>
-                {FRONT_TRACK.map((fig) => (
-                  <InkCharacter key={fig.id} fig={fig} />
+          {/* Front row (walking right-to-left in front of Saiteja's lower body) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 w-full overflow-hidden">
+            <div className="crowd-track-left flex w-[200%]">
+              <svg
+                viewBox="0 0 1200 310"
+                width="1200"
+                height="310"
+                aria-hidden="true"
+                className="h-auto w-1/2 shrink-0"
+              >
+                {FRONT_TRACK.map((fig, idx) => (
+                  <InkCharacter key={fig.id} fig={fig} bobDelay={`${(idx * 0.13).toFixed(2)}s`} />
                 ))}
-                <g transform="translate(1200, 0)">
-                  {FRONT_TRACK.map((fig) => (
-                    <InkCharacter key={`${fig.id}-dup`} fig={fig} />
-                  ))}
-                </g>
-              </g>
-              <line x1="0" y1="308" x2="1200" y2="308" stroke="#0A0A0A" strokeWidth="2.5" />
-            </svg>
+                <line x1="0" y1="308" x2="1200" y2="308" stroke="#0A0A0A" strokeWidth="2.5" />
+              </svg>
+              <svg
+                viewBox="0 0 1200 310"
+                width="1200"
+                height="310"
+                aria-hidden="true"
+                className="h-auto w-1/2 shrink-0"
+              >
+                {FRONT_TRACK.map((fig, idx) => (
+                  <InkCharacter key={`${fig.id}-dup`} fig={fig} bobDelay={`${(idx * 0.13).toFixed(2)}s`} />
+                ))}
+                <line x1="0" y1="308" x2="1200" y2="308" stroke="#0A0A0A" strokeWidth="2.5" />
+              </svg>
+            </div>
           </div>
         </div>
       </div>
