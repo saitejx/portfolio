@@ -149,57 +149,121 @@ export default function Experience() {
 
       {/* Achievements & Certificates */}
       <div className="mt-20 border-t border-line pt-14">
-        <h3 className="mb-6 text-xs font-mono uppercase tracking-[0.18em] text-ink-subtle">
-          Open Source &amp; Competition Achievements
-        </h3>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {achievements.map((item) => (
-            <article
-              key={item.title}
-              data-reveal
-              className="rounded-2xl border border-line bg-surface-card p-6 transition-colors hover:border-line-strong"
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 className="text-base font-bold text-ink sm:text-lg">{item.title}</h4>
-                {item.date && <span className="text-xs font-mono text-ink-subtle">{item.date}</span>}
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">{item.detail}</p>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-xs font-mono uppercase tracking-[0.22em] text-ink-subtle">
+              Recognition &amp; Milestones
+            </p>
+            <h3 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Open Source &amp; Achievements
+            </h3>
+          </div>
+          <span className="text-xs font-mono text-ink-subtle">
+            Click any certificate to inspect
+          </span>
+        </div>
 
-              {(item.certificate || item.verifyUrl) && (
-                <div className="mt-4 flex flex-wrap items-center gap-4">
-                  {item.certificate && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setActiveCert(item)}
-                        className="rounded-full border border-line-strong px-4 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-surface"
-                      >
-                        View {item.certificateLabel || 'Certificate'}
-                      </button>
-                      <a
-                        href={item.certificate}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-mono text-ink-muted underline-offset-4 hover:text-ink hover:underline"
-                      >
-                        Open image ↗
-                      </a>
-                    </>
-                  )}
-                  {item.verifyUrl && (
-                    <a
-                      href={item.verifyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-mono text-ink underline-offset-4 hover:underline"
+        {/* Featured Certificate Cards (with live thumbnail previews) */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {achievements
+            .filter((item) => item.certificate)
+            .map((item, idx) => {
+              const rankBadge = idx === 0 ? '#04' : '#01';
+              return (
+                <article
+                  key={item.title}
+                  data-reveal
+                  className="group relative overflow-hidden rounded-2xl border border-line-strong bg-gradient-to-br from-[#171717] via-[#121212] to-[#0d0d0d] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-ink/40"
+                >
+                  {/* Subtle editorial rank watermark */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-2 -top-4 select-none font-bold leading-none tracking-tighter text-white/[0.04]"
+                    style={{ fontSize: '6.5rem' }}
+                  >
+                    {rankBadge}
+                  </span>
+
+                  <div className="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-12 sm:items-center">
+                    <button
+                      type="button"
+                      onClick={() => setActiveCert(item)}
+                      aria-label={`Preview ${item.title} certificate`}
+                      className="overflow-hidden rounded-xl border border-line bg-black sm:col-span-5"
                     >
-                      Verify ↗
-                    </a>
-                  )}
+                      <img
+                        src={item.certificate}
+                        alt={`${item.title} preview`}
+                        width={360}
+                        height={240}
+                        loading="lazy"
+                        className="aspect-[16/11] w-full object-cover grayscale transition-all duration-300 group-hover:scale-105 group-hover:grayscale-0"
+                      />
+                    </button>
+
+                    <div className="sm:col-span-7">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-ink px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-surface">
+                          {rankBadge}
+                        </span>
+                        {item.date && (
+                          <span className="text-xs font-mono text-ink-subtle">{item.date}</span>
+                        )}
+                      </div>
+
+                      <h4 className="mt-3 text-lg font-bold leading-snug text-ink">
+                        {item.title}
+                      </h4>
+                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">{item.detail}</p>
+
+                      <div className="mt-4 flex flex-wrap items-center gap-4">
+                        <button
+                          type="button"
+                          onClick={() => setActiveCert(item)}
+                          className="rounded-full border border-line-strong px-4 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-surface"
+                        >
+                          View {item.certificateLabel || 'Certificate'}
+                        </button>
+                        <a
+                          href={item.certificate}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-mono text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+                        >
+                          Full image ↗
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+        </div>
+
+        {/* Additional Recognition Row */}
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {achievements
+            .filter((item) => !item.certificate)
+            .map((item, idx) => (
+              <article
+                key={item.title}
+                data-reveal
+                className="relative flex items-start gap-5 overflow-hidden rounded-2xl border border-line bg-surface-card p-6 transition-colors hover:border-line-strong"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface font-mono text-sm font-bold text-ink">
+                  {idx === 0 ? '#03' : 'NSS'}
                 </div>
-              )}
-            </article>
-          ))}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h4 className="text-base font-bold text-ink">{item.title}</h4>
+                    {item.date && (
+                      <span className="text-xs font-mono text-ink-subtle">{item.date}</span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{item.detail}</p>
+                </div>
+              </article>
+            ))}
         </div>
       </div>
 
