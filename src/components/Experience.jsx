@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { achievements, education, experience } from '../data/content';
+import { achievements, experience } from '../data/content';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -45,27 +45,16 @@ export default function Experience() {
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  // Combine experience and education into a 4-node chronological wave (newest first)
-  const timelineNodes = [
-    ...experience.map((item, idx) => ({
-      id: `exp-${item.role}`,
-      badge: idx === 0 ? 'Latest Role' : 'Open Source',
-      dates: item.dates,
-      title: item.role,
-      org: item.org,
-      summary: item.bullets[0],
-      extra: item.bullets.slice(1),
-    })),
-    ...education.map((item) => ({
-      id: `edu-${item.program}`,
-      badge: 'Education',
-      dates: item.years,
-      title: item.program,
-      org: item.institution,
-      summary: `CGPA: ${item.cgpa}`,
-      extra: [],
-    })),
-  ];
+  // Experience roles on the wavy timeline (newest first)
+  const timelineNodes = experience.map((item, idx) => ({
+    id: `exp-${item.role}`,
+    badge: idx === 0 ? 'Latest Role' : 'Open Source',
+    dates: item.dates,
+    title: item.role,
+    org: item.org,
+    summary: item.bullets[0],
+    extra: item.bullets.slice(1),
+  }));
 
   return (
     <section
@@ -103,14 +92,14 @@ export default function Experience() {
         >
           <path
             ref={wavePathRef}
-            d="M 150 22 C 275 22, 325 88, 450 88 C 575 88, 625 22, 750 22 C 875 22, 925 88, 1050 88"
+            d="M 300 22 C 500 22, 700 88, 900 88"
             fill="none"
             stroke="#525252"
             strokeWidth="1.5"
           />
         </svg>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:-mt-28 lg:grid-cols-4 lg:gap-6">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:-mt-28 lg:grid-cols-2 lg:gap-12">
           {timelineNodes.map((node, idx) => {
             const isOdd = idx % 2 === 1;
             const isFirst = idx === 0;
