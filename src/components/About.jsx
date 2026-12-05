@@ -10,10 +10,11 @@ gsap.registerPlugin(ScrollTrigger);
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>';
 
 export default function About() {
-  const sectionRef = useRef(null);
+  const stageRef = useRef(null);
+  const headlineWrapRef = useRef(null);
   const headlineRef = useRef(null);
-  const topPortraitRef = useRef(null);
-  const flipCardRef = useRef(null);
+  const metaBarRef = useRef(null);
+  const portraitRef = useRef(null);
   const detailsLeftRef = useRef(null);
   const detailsRightRef = useRef(null);
   const reducedMotion = useReducedMotion();
@@ -23,15 +24,16 @@ export default function About() {
 
   useEffect(() => {
     const el = headlineRef.current;
-    if (!el || reducedMotion) return undefined;
+    const stageEl = stageRef.current;
+    if (!el || !stageEl || reducedMotion) return undefined;
 
     const targetText = fullHeadline;
     const state = { progress: 0 };
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
-
-      tl.to(state, {
+      // Initial load scramble
+      const introTl = gsap.timeline();
+      introTl.to(state, {
         progress: 1,
         duration: 1.2,
         ease: 'power3.out',
@@ -55,71 +57,66 @@ export default function About() {
         },
       });
 
-      if (topPortraitRef.current) {
-        tl.fromTo(
-          topPortraitRef.current,
-          { y: 24, opacity: 0.2 },
-          { y: 0, opacity: 1, duration: 0.7, ease: 'power2.out' },
-          0.2
-        );
-      }
+      // Desktop pinned scroll choreography: single portrait flips in 3D while details rise up
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px)', () => {
+        gsap.set([detailsLeftRef.current, detailsRightRef.current], {
+          opacity: 0,
+          y: 44,
+          filter: 'blur(6px)',
+        });
 
-      // 3D flip of the cartoon portrait when scrolling down to About details
-      if (flipCardRef.current) {
-        gsap.fromTo(
-          flipCardRef.current,
-          { rotateY: -180, scale: 0.88, opacity: 0.35 },
-          {
-            rotateY: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.9,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: flipCardRef.current,
-              start: 'top 82%',
-              once: true,
-            },
-          }
-        );
-      }
+        const scrollTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: stageEl,
+            start: 'top top',
+            end: '+=90%',
+            pin: true,
+            scrub: 0.6,
+          },
+        });
 
-      if (detailsLeftRef.current) {
-        gsap.fromTo(
-          detailsLeftRef.current,
-          { x: -24, opacity: 0.15 },
+        // Hero headline & bottom metadata fade/blur out
+        scrollTl.to(
+          [headlineWrapRef.current, metaBarRef.current],
           {
-            x: 0,
+            opacity: 0,
+            y: -36,
+            filter: 'blur(6px)',
+            duration: 0.45,
+            ease: 'power2.inOut',
+          },
+          0
+        );
+
+        // Single portrait moves to vertical center and flips 360deg in 3D
+        scrollTl.to(
+          portraitRef.current,
+          {
+            rotateY: 360,
+            y: -85,
+            scale: 1.04,
+            duration: 0.75,
+            ease: 'power2.inOut',
+          },
+          0.05
+        );
+
+        // About details rise up and unblur beside the single portrait
+        scrollTl.to(
+          [detailsLeftRef.current, detailsRightRef.current],
+          {
             opacity: 1,
-            duration: 0.7,
+            y: 0,
+            filter: 'blur(0px)',
+            duration: 0.5,
+            stagger: 0.08,
             ease: 'power2.out',
-            scrollTrigger: {
-              trigger: detailsLeftRef.current,
-              start: 'top 82%',
-              once: true,
-            },
-          }
+          },
+          0.38
         );
-      }
-
-      if (detailsRightRef.current) {
-        gsap.fromTo(
-          detailsRightRef.current,
-          { x: 24, opacity: 0.15 },
-          {
-            x: 0,
-            opacity: 1,
-            duration: 0.7,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: detailsRightRef.current,
-              start: 'top 82%',
-              once: true,
-            },
-          }
-        );
-      }
-    }, sectionRef);
+      });
+    }, stageRef);
 
     return () => {
       ctx.revert();
@@ -128,25 +125,51 @@ export default function About() {
   }, [fullHeadline, reducedMotion]);
 
   return (
-    <section ref={sectionRef} id="about" aria-labelledby="about-heading">
-      {/* Top centered editorial hero matching reference */}
-      <div className="mx-auto flex min-h-screen max-w-content flex-col justify-between px-6 pb-12 pt-28 lg:px-10 lg:pt-32">
-        <div className="my-auto flex flex-col items-center text-center">
-          <p className="mb-3 text-xs font-mono uppercase tracking-[0.22em] text-ink-subtle">
-            {profile.title}
-          </p>
-          <h1
-            id="about-heading"
-            ref={headlineRef}
-            className="max-w-5xl font-bold uppercase leading-[0.94] tracking-[-0.04em] text-ink"
-            style={{ fontSize: 'clamp(2.4rem, 7.2vw, 6.2rem)' }}
-          >
-            {fullHeadline}
-          </h1>
+    <section
+      ref={stageRef}
+      id="about"
+      aria-labelledby="about-heading"
+      className="relative mx-auto flex min-h-screen max-w-content flex-col justify-between overflow-hidden px-6 pb-10 pt-24 lg:px-10 lg:pt-28"
+    >
+      {/* Top Hero Headline */}
+      <div ref={headlineWrapRef} className="mt-4 flex flex-col items-center text-center">
+        <p className="mb-2 text-xs font-mono uppercase tracking-[0.22em] text-ink-subtle">
+          {profile.title}
+        </p>
+        <h1
+          id="about-heading"
+          ref={headlineRef}
+          className="max-w-5xl font-bold uppercase leading-[0.94] tracking-[-0.04em] text-ink"
+          style={{ fontSize: 'clamp(2.2rem, 6.4vw, 5.4rem)' }}
+        >
+          {fullHeadline}
+        </h1>
+      </div>
 
+      {/* Center Stage: ONE portrait flanked by About details that appear on scroll */}
+      <div className="my-auto grid grid-cols-1 items-center gap-8 py-6 md:grid-cols-12 md:gap-8">
+        <div ref={detailsLeftRef} className="order-2 md:order-1 md:col-span-4">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">
+            Hi, I&apos;m
+            <br />
+            {profile.shortName}.
+          </h2>
+          <p className="mt-3 text-sm font-medium text-ink sm:text-base">
+            Software Engineer &amp; B.Tech ECE Student.
+          </p>
+          <p className="mt-4 text-xs font-mono uppercase tracking-[0.16em] text-ink-subtle">
+            Anurag University · Hyderabad, India
+          </p>
+        </div>
+
+        <div
+          className="order-1 flex justify-center md:order-2 md:col-span-4"
+          style={{ perspective: '1100px' }}
+        >
           <div
-            ref={topPortraitRef}
-            className="mt-8 w-full max-w-[230px] overflow-hidden rounded-xl border border-line bg-neutral-100 sm:max-w-[260px]"
+            ref={portraitRef}
+            style={{ transformStyle: 'preserve-3d' }}
+            className="w-full max-w-[220px] overflow-hidden rounded-2xl border border-line bg-neutral-100 shadow-[0_20px_50px_rgba(0,0,0,0.65)] sm:max-w-[245px]"
           >
             <img
               src={saitejaPassport}
@@ -158,64 +181,32 @@ export default function About() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-6 text-xs font-mono uppercase tracking-[0.18em] text-ink-muted sm:text-sm">
-          <span>©{currentYear}</span>
-          <span>{profile.tag}</span>
+        <div ref={detailsRightRef} className="order-3 md:col-span-4">
+          <p className="text-sm leading-relaxed text-ink-muted sm:text-base">{profile.intro}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href="#projects"
+              className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-surface transition-transform hover:scale-[1.02]"
+            >
+              Explore Projects
+            </a>
+            <a
+              href="#contact"
+              className="rounded-full border border-line-strong px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink"
+            >
+              Let&apos;s talk
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* Scroll-down About details with 3D portrait flip */}
-      <div className="mx-auto max-w-content border-t border-line px-6 py-24 lg:px-10 lg:py-32">
-        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-10">
-          <div ref={detailsLeftRef} className="md:col-span-4">
-            <h2 className="text-4xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
-              Hi, I&apos;m
-              <br />
-              {profile.shortName}.
-            </h2>
-            <p className="mt-4 text-base font-medium text-ink">
-              Software Engineer &amp; B.Tech ECE Student.
-            </p>
-            <p className="mt-6 text-xs font-mono uppercase tracking-[0.16em] text-ink-subtle">
-              Anurag University · Hyderabad, India
-            </p>
-          </div>
-
-          <div className="flex justify-center md:col-span-4" style={{ perspective: '1100px' }}>
-            <div
-              ref={flipCardRef}
-              style={{ transformStyle: 'preserve-3d' }}
-              className="w-full max-w-[240px] overflow-hidden rounded-2xl border border-line bg-neutral-100 shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
-            >
-              <img
-                src={saitejaPassport}
-                alt={profile.portraitAlt}
-                width={280}
-                height={360}
-                loading="lazy"
-                className="aspect-[7/9] w-full object-cover object-top"
-              />
-            </div>
-          </div>
-
-          <div ref={detailsRightRef} className="md:col-span-4">
-            <p className="text-base leading-relaxed text-ink-muted sm:text-lg">{profile.intro}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a
-                href="#projects"
-                className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-surface transition-transform hover:scale-[1.02]"
-              >
-                Explore Projects
-              </a>
-              <a
-                href="#contact"
-                className="rounded-full border border-line-strong px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink"
-              >
-                Let&apos;s talk
-              </a>
-            </div>
-          </div>
-        </div>
+      {/* Bottom Hero Metadata Bar */}
+      <div
+        ref={metaBarRef}
+        className="flex flex-wrap items-center justify-between gap-4 pt-4 text-xs font-mono uppercase tracking-[0.18em] text-ink-muted sm:text-sm"
+      >
+        <span>©{currentYear}</span>
+        <span>{profile.tag}</span>
       </div>
     </section>
   );

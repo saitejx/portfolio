@@ -42,8 +42,8 @@ export default function Navbar({ activeSection }) {
         aria-label="Primary navigation"
         className={`mx-auto flex items-center justify-between backdrop-blur-md transition-all duration-500 ease-out ${
           scrolled
-            ? 'max-w-3xl rounded-full border border-line-strong bg-surface-elevated/90 px-5 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.55)]'
-            : 'max-w-full border-b border-line bg-surface/90 px-6 py-4 lg:px-10'
+            ? 'max-w-3xl rounded-full border border-line-strong bg-[#121212]/95 px-5 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.65)]'
+            : 'max-w-full border-b border-line bg-surface/95 px-6 py-4 lg:px-10'
         }`}
       >
         <a
