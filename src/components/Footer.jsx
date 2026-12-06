@@ -382,10 +382,10 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Saiteja standing still in the middle-back */}
+          {/* Saiteja standing still in the middle-back, anchored below the bottom edge */}
           <div
             ref={heroFigRef}
-            className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 sm:bottom-5 md:bottom-6"
+            className="pointer-events-none absolute -bottom-8 left-1/2 z-10 -translate-x-1/2 sm:-bottom-10 md:-bottom-12"
           >
             <img
               src={saitejaFooterImg}
@@ -393,7 +393,7 @@ export default function Footer() {
               width={240}
               height={420}
               loading="lazy"
-              className="h-[250px] w-auto object-contain object-bottom sm:h-[320px] md:h-[385px]"
+              className="h-[290px] w-auto object-contain object-bottom sm:h-[370px] md:h-[445px]"
             />
           </div>
 
