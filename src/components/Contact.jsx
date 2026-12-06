@@ -6,10 +6,21 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '', _gotcha: '' });
   const [status, setStatus] = useState({ state: 'idle', text: '' });
+  const [copied, setCopied] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -41,7 +52,7 @@ export default function Contact() {
       window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
       setStatus({
         state: 'success',
-        text: 'Opening your email client to send the message.',
+        text: 'Opening your email client with the draft.',
       });
       return;
     }
@@ -85,80 +96,71 @@ export default function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="mx-auto max-w-content border-t border-line px-6 py-20 lg:px-10 lg:py-28"
+      className="mx-auto max-w-content border-t border-line px-6 py-24 lg:px-10 lg:py-32"
     >
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
+        {/* Left editorial column */}
         <div className="lg:col-span-5">
-          <p className="mb-3 text-xs font-mono uppercase tracking-[0.22em] text-ink-subtle">
-            06 / Contact
-          </p>
           <h2
             id="contact-heading"
-            className="text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl"
+            className="text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl"
           >
             Let&apos;s talk.
           </h2>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-ink-muted">
-            Open to software engineering, VLSI/embedded internships, and open-source collaborations.
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-muted sm:text-base">
+            Whether it&apos;s a full-time role, internship, or project collaboration, my inbox is
+            open.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          {/* Email + Copy button */}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href={`mailto:${profile.email}`}
+              className="break-all text-base font-semibold text-ink underline-offset-4 hover:underline sm:text-lg"
+            >
+              {profile.email} <span aria-hidden="true">↗</span>
+            </a>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              aria-label="Copy email address"
+              className="inline-flex h-9 items-center justify-center rounded-lg border border-line-strong px-2.5 text-xs font-mono text-ink-muted transition-colors hover:border-ink hover:text-ink"
+            >
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+
+          {/* Social & Resume links */}
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-ink-muted">
+            <a
+              href={profile.links.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-ink"
+            >
+              LinkedIn ↗
+            </a>
+            <a
+              href={profile.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-ink"
+            >
+              GitHub ↗
+            </a>
             <a
               href={profile.resumeUrl}
               download="Telukutla-Saiteja-Resume.pdf"
-              className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-surface transition-transform hover:scale-[1.02]"
+              className="transition-colors hover:text-ink"
             >
-              Download Resume
-            </a>
-            <a
-              href={`mailto:${profile.email}`}
-              className="rounded-full border border-line-strong px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink"
-            >
-              Email Me
+              Resume ↓
             </a>
           </div>
-
-          <ul className="mt-10 space-y-3 border-t border-line pt-6 text-sm">
-            <li>
-              <span className="font-mono text-ink-subtle">Email: </span>
-              <a
-                href={`mailto:${profile.email}`}
-                className="break-all text-ink underline-offset-4 hover:underline"
-              >
-                {profile.email}
-              </a>
-            </li>
-            <li>
-              <span className="font-mono text-ink-subtle">GitHub: </span>
-              <a
-                href={profile.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-ink underline-offset-4 hover:underline"
-              >
-                {profile.links.github.replace('https://', '')} ↗
-              </a>
-            </li>
-            <li>
-              <span className="font-mono text-ink-subtle">LinkedIn: </span>
-              <a
-                href={profile.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-ink underline-offset-4 hover:underline"
-              >
-                {profile.links.linkedin.replace('https://www.', '')} ↗
-              </a>
-            </li>
-          </ul>
         </div>
 
+        {/* Right borderless underline form */}
         <div className="lg:col-span-7">
-          <form
-            noValidate
-            onSubmit={handleSubmit}
-            className="rounded-2xl border border-line bg-surface-card p-6 sm:p-8"
-          >
+          <form noValidate onSubmit={handleSubmit} className="space-y-8">
             {/* Hidden honeypot field (FR-CON-03) */}
             <input
               type="text"
@@ -171,10 +173,13 @@ export default function Contact() {
               className="hidden"
             />
 
-            <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
               <div>
-                <label htmlFor="contact-name" className="block text-sm font-medium text-ink">
-                  Name
+                <label
+                  htmlFor="contact-name"
+                  className="block text-xs font-semibold text-ink"
+                >
+                  Your name
                 </label>
                 <input
                   id="contact-name"
@@ -183,14 +188,17 @@ export default function Contact() {
                   required
                   value={form.name}
                   onChange={handleChange}
-                  placeholder="Your name"
-                  className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+                  placeholder="What should I call you?"
+                  className="mt-3 w-full border-b border-line-strong bg-transparent pb-3 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-email" className="block text-sm font-medium text-ink">
-                  Email
+                <label
+                  htmlFor="contact-email"
+                  className="block text-xs font-semibold text-ink"
+                >
+                  Email address
                 </label>
                 <input
                   id="contact-email"
@@ -199,46 +207,54 @@ export default function Contact() {
                   required
                   value={form.email}
                   onChange={handleChange}
-                  placeholder="you@example.com"
-                  className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+                  placeholder="you@company.com"
+                  className="mt-3 w-full border-b border-line-strong bg-transparent pb-3 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
                 />
               </div>
-
-              <div>
-                <label htmlFor="contact-message" className="block text-sm font-medium text-ink">
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={5}
-                  required
-                  value={form.message}
-                  onChange={handleChange}
-                  placeholder="Tell me about the role, project, or collaboration..."
-                  className="mt-2 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
-                />
-              </div>
-
-              {status.text && (
-                <p
-                  role="status"
-                  className={`text-sm ${
-                    status.state === 'error' ? 'text-red-400' : 'text-ink'
-                  }`}
-                >
-                  {status.text}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-surface transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-              >
-                {isSubmitting ? 'Sending...' : 'Send Message'}
-              </button>
             </div>
+
+            <div>
+              <label
+                htmlFor="contact-message"
+                className="block text-xs font-semibold text-ink"
+              >
+                What do you have in mind?
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={4}
+                required
+                value={form.message}
+                onChange={handleChange}
+                placeholder="A little about your opportunity or project..."
+                className="mt-3 w-full resize-y border-b border-line-strong bg-transparent pb-3 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+              />
+            </div>
+
+            {status.text && (
+              <p
+                role="status"
+                className={`text-sm ${status.state === 'error' ? 'text-red-400' : 'text-ink'}`}
+              >
+                {status.text}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex w-full items-center justify-center gap-3 rounded-lg bg-ink px-6 py-3.5 text-sm font-semibold text-surface transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            >
+              <span>
+                {isSubmitting
+                  ? 'Sending...'
+                  : profile.formEndpoint
+                    ? 'Send message'
+                    : 'Create email draft'}
+              </span>
+              <span aria-hidden="true">↗</span>
+            </button>
           </form>
         </div>
       </div>
