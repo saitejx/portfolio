@@ -133,9 +133,6 @@ export default function About() {
     >
       {/* Top Hero Headline */}
       <div ref={headlineWrapRef} className="mt-4 flex flex-col items-center text-center">
-        <p className="mb-2 text-xs font-mono uppercase tracking-[0.22em] text-ink-subtle">
-          {profile.title}
-        </p>
         <h1
           id="about-heading"
           ref={headlineRef}
