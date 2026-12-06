@@ -1,15 +1,69 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import crowdLeft from '../assets/crowd-left.png';
-import crowdMid from '../assets/crowd-mid.png';
-import crowdRight from '../assets/crowd-right.png';
+import char01 from '../assets/crowd/char-01.png';
+import char02 from '../assets/crowd/char-02.png';
+import char03 from '../assets/crowd/char-03.png';
+import char04 from '../assets/crowd/char-04.png';
+import char05 from '../assets/crowd/char-05.png';
+import char06 from '../assets/crowd/char-06.png';
+import char07 from '../assets/crowd/char-07.png';
+import char08 from '../assets/crowd/char-08.png';
+import char09 from '../assets/crowd/char-09.png';
+import char10 from '../assets/crowd/char-10.png';
+import char11 from '../assets/crowd/char-11.png';
+import char12 from '../assets/crowd/char-12.png';
 import saitejaFooterImg from '../assets/saiteja-footer.png';
 import { profile } from '../data/content';
 import { NAV_ITEMS } from './Navbar';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
+
+// Left-to-right walking stream (back row behind Saiteja)
+const LEFT_TO_RIGHT_WALKERS = [
+  { src: char01, height: 'h-[135px] sm:h-[175px] md:h-[205px]', delay: '0s', flip: false },
+  { src: char04, height: 'h-[145px] sm:h-[185px] md:h-[220px]', delay: '0.22s', flip: true },
+  { src: char06, height: 'h-[130px] sm:h-[168px] md:h-[195px]', delay: '0.45s', flip: false },
+  { src: char09, height: 'h-[140px] sm:h-[180px] md:h-[210px]', delay: '0.12s', flip: true },
+  { src: char10, height: 'h-[138px] sm:h-[176px] md:h-[205px]', delay: '0.35s', flip: false },
+  { src: char12, height: 'h-[115px] sm:h-[148px] md:h-[172px]', delay: '0.58s', flip: true },
+];
+
+// Right-to-left walking stream (front row passing in front of Saiteja's lower body)
+const RIGHT_TO_LEFT_WALKERS = [
+  { src: char02, height: 'h-[125px] sm:h-[158px] md:h-[185px]', delay: '0.1s', flip: false },
+  { src: char03, height: 'h-[132px] sm:h-[166px] md:h-[192px]', delay: '0.32s', flip: false },
+  { src: char05, height: 'h-[120px] sm:h-[152px] md:h-[178px]', delay: '0.52s', flip: false },
+  { src: char07, height: 'h-[135px] sm:h-[170px] md:h-[196px]', delay: '0.18s', flip: true },
+  { src: char08, height: 'h-[105px] sm:h-[135px] md:h-[158px]', delay: '0.42s', flip: false },
+  { src: char11, height: 'h-[128px] sm:h-[162px] md:h-[188px]', delay: '0.64s', flip: false },
+];
+
+function WalkerTrack({ walkers, directionClass, isFront = false }) {
+  const repeated = [...walkers, ...walkers];
+  return (
+    <div className={`${directionClass} flex w-[200%] items-end justify-around`}>
+      {repeated.map((walker, idx) => (
+        <div
+          key={`${isFront ? 'f' : 'b'}-${idx}`}
+          className="crowd-bob flex w-1/12 shrink-0 justify-center px-1"
+          style={{ animationDelay: walker.delay }}
+        >
+          <img
+            src={walker.src}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className={`${walker.height} w-auto max-w-none object-contain object-bottom ${
+              walker.flip ? '-scale-x-100' : ''
+            }`}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Footer() {
   const footerRef = useRef(null);
@@ -118,23 +172,12 @@ export default function Footer() {
             {profile.footerWordmark}.
           </div>
 
-          {/* Back crowd stream (walking left-to-right behind Saiteja) */}
-          <div className="relative z-10 w-full overflow-hidden">
-            <div className="crowd-track-right flex w-[200%] items-end opacity-60">
-              {[crowdLeft, crowdMid, crowdRight, crowdLeft, crowdMid, crowdRight].map((src, i) => (
-                <img
-                  key={`back-${i}`}
-                  src={src}
-                  alt={i === 0 ? 'Illustrated crowd passing behind Telukutla Saiteja' : ''}
-                  aria-hidden={i > 0}
-                  loading="lazy"
-                  className="h-[180px] w-1/6 shrink-0 object-cover object-bottom sm:h-[235px] md:h-[275px]"
-                />
-              ))}
-            </div>
+          {/* Back crowd stream (6 individual characters walking left-to-right) */}
+          <div className="relative z-10 w-full overflow-hidden opacity-65">
+            <WalkerTrack walkers={LEFT_TO_RIGHT_WALKERS} directionClass="crowd-track-right" />
           </div>
 
-          {/* Saiteja standing still in the middle-back, anchored below the bottom edge */}
+          {/* Saiteja standing still in the middle-back */}
           <div className="pointer-events-none absolute -bottom-8 left-1/2 z-10 -translate-x-1/2 sm:-bottom-10 md:-bottom-12">
             <img
               src={saitejaFooterImg}
@@ -146,20 +189,13 @@ export default function Footer() {
             />
           </div>
 
-          {/* Front crowd stream (walking right-to-left across foreground) */}
+          {/* Front crowd stream (6 individual characters walking right-to-left) */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 w-full overflow-hidden">
-            <div className="crowd-track-left flex w-[200%] items-end">
-              {[crowdRight, crowdLeft, crowdMid, crowdRight, crowdLeft, crowdMid].map((src, i) => (
-                <img
-                  key={`front-${i}`}
-                  src={src}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  className="h-[145px] w-1/6 shrink-0 object-cover object-bottom sm:h-[185px] md:h-[215px]"
-                />
-              ))}
-            </div>
+            <WalkerTrack
+              walkers={RIGHT_TO_LEFT_WALKERS}
+              directionClass="crowd-track-left"
+              isFront
+            />
           </div>
         </div>
       </div>
