@@ -178,11 +178,11 @@ export default function Footer() {
 
       {/* White editorial illustration band */}
       <div className="relative overflow-hidden bg-white text-neutral-950">
-        <div className="relative flex min-h-[260px] items-end justify-center overflow-hidden pt-10 sm:min-h-[330px] md:min-h-[390px]">
+        <div className="relative flex min-h-[320px] items-end justify-center overflow-hidden pt-16 sm:min-h-[400px] sm:pt-20 md:min-h-[470px]">
           <div
             ref={wordmarkRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-2 z-0 select-none text-center font-bold uppercase leading-none tracking-[-0.05em] text-neutral-950 opacity-[0.09]"
+            className="pointer-events-none absolute inset-x-0 top-6 z-0 select-none text-center font-bold uppercase leading-none tracking-[-0.05em] text-neutral-950 opacity-[0.09] sm:top-8"
             style={{ fontSize: 'clamp(3.2rem, 17vw, 15.5rem)' }}
           >
             {profile.footerWordmark}.
