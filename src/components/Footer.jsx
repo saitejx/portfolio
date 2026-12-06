@@ -59,7 +59,7 @@ const RIGHT_TO_LEFT_WALKERS = [
 function WalkerTrack({ walkers, directionClass, isFront = false }) {
   const repeated = [...walkers, ...walkers];
   return (
-    <div className={`${directionClass} flex w-[200%] items-end justify-between`}>
+    <div className={`${directionClass} flex w-[200%] min-w-[1440px] items-end justify-between`}>
       {repeated.map((walker, idx) => (
         <div
           key={`${isFront ? 'f' : 'b'}-${idx}`}
@@ -183,7 +183,7 @@ export default function Footer() {
             ref={wordmarkRef}
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-2 z-0 select-none text-center font-bold uppercase leading-none tracking-[-0.05em] text-neutral-950 opacity-[0.09]"
-            style={{ fontSize: 'clamp(4.5rem, 19vw, 15.5rem)' }}
+            style={{ fontSize: 'clamp(3.2rem, 17vw, 15.5rem)' }}
           >
             {profile.footerWordmark}.
           </div>

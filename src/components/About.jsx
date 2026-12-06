@@ -136,8 +136,8 @@ export default function About() {
         <h1
           id="about-heading"
           ref={headlineRef}
-          className="max-w-5xl font-bold uppercase leading-[0.94] tracking-[-0.04em] text-ink"
-          style={{ fontSize: 'clamp(2.2rem, 6.4vw, 5.4rem)' }}
+          className="max-w-5xl break-words font-bold uppercase leading-[0.94] tracking-[-0.04em] text-ink"
+          style={{ fontSize: 'clamp(1.75rem, 6.2vw, 5.4rem)' }}
         >
           {fullHeadline}
         </h1>

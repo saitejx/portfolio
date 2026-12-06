@@ -123,7 +123,7 @@ export default function Contact() {
               <span className="font-mono text-ink-subtle">Email: </span>
               <a
                 href={`mailto:${profile.email}`}
-                className="text-ink underline-offset-4 hover:underline"
+                className="break-all text-ink underline-offset-4 hover:underline"
               >
                 {profile.email}
               </a>
