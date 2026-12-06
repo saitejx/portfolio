@@ -20,35 +20,35 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Left-to-right walking stream (dense elevated back row behind Saiteja)
+// Left-to-right walking stream (every character faces RIGHT)
 const LEFT_TO_RIGHT_WALKERS = [
   { src: char01, height: 'h-[125px] sm:h-[160px] md:h-[188px]', delay: '0s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
   { src: char04, height: 'h-[135px] sm:h-[172px] md:h-[202px]', delay: '0.22s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
   { src: char03, height: 'h-[130px] sm:h-[166px] md:h-[195px]', delay: '0.4s', flip: false, gap: 'mr-3 sm:mr-6 -ml-5 sm:-ml-7' },
-  { src: char06, height: 'h-[122px] sm:h-[156px] md:h-[182px]', delay: '0.15s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
+  { src: char06, height: 'h-[122px] sm:h-[156px] md:h-[182px]', delay: '0.15s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
   { src: char09, height: 'h-[132px] sm:h-[168px] md:h-[198px]', delay: '0.35s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
-  { src: char12, height: 'h-[108px] sm:h-[138px] md:h-[162px]', delay: '0.55s', flip: true, gap: 'mr-4 sm:mr-8 -ml-5 sm:-ml-7' },
+  { src: char12, height: 'h-[108px] sm:h-[138px] md:h-[162px]', delay: '0.55s', flip: false, gap: 'mr-4 sm:mr-8 -ml-5 sm:-ml-7' },
   { src: char10, height: 'h-[130px] sm:h-[165px] md:h-[194px]', delay: '0.18s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
   { src: char02, height: 'h-[128px] sm:h-[162px] md:h-[190px]', delay: '0.44s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
-  { src: char07, height: 'h-[134px] sm:h-[170px] md:h-[200px]', delay: '0.28s', flip: false, gap: 'mr-3 sm:mr-6 -ml-5 sm:-ml-7' },
-  { src: char05, height: 'h-[124px] sm:h-[158px] md:h-[185px]', delay: '0.6s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
-  { src: char11, height: 'h-[130px] sm:h-[164px] md:h-[192px]', delay: '0.1s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
+  { src: char07, height: 'h-[134px] sm:h-[170px] md:h-[200px]', delay: '0.28s', flip: true, gap: 'mr-3 sm:mr-6 -ml-5 sm:-ml-7' },
+  { src: char05, height: 'h-[124px] sm:h-[158px] md:h-[185px]', delay: '0.6s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
+  { src: char11, height: 'h-[130px] sm:h-[164px] md:h-[192px]', delay: '0.1s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-8' },
   { src: char08, height: 'h-[105px] sm:h-[134px] md:h-[156px]', delay: '0.48s', flip: true, gap: 'mr-4 sm:mr-8 -ml-5 sm:-ml-7' },
 ];
 
-// Right-to-left walking stream (dense grouped front row passing in front of Saiteja's lower body)
+// Right-to-left walking stream (every character faces LEFT)
 const RIGHT_TO_LEFT_WALKERS = [
   { src: char02, height: 'h-[124px] sm:h-[158px] md:h-[184px]', delay: '0.1s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
   { src: char08, height: 'h-[102px] sm:h-[130px] md:h-[152px]', delay: '0.32s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
-  { src: char06, height: 'h-[120px] sm:h-[152px] md:h-[178px]', delay: '0.52s', flip: true, gap: 'mr-2 sm:mr-5 -ml-5 sm:-ml-7' },
+  { src: char06, height: 'h-[120px] sm:h-[152px] md:h-[178px]', delay: '0.52s', flip: false, gap: 'mr-2 sm:mr-5 -ml-5 sm:-ml-7' },
   { src: char09, height: 'h-[128px] sm:h-[162px] md:h-[190px]', delay: '0.18s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
   { src: char11, height: 'h-[126px] sm:h-[160px] md:h-[186px]', delay: '0.42s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
-  { src: char05, height: 'h-[118px] sm:h-[148px] md:h-[172px]', delay: '0.64s', flip: false, gap: 'mr-3 sm:mr-6 -ml-5 sm:-ml-7' },
-  { src: char07, height: 'h-[130px] sm:h-[164px] md:h-[192px]', delay: '0.24s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
-  { src: char10, height: 'h-[124px] sm:h-[156px] md:h-[182px]', delay: '0.48s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
-  { src: char12, height: 'h-[106px] sm:h-[134px] md:h-[158px]', delay: '0.14s', flip: false, gap: 'mr-2 sm:mr-5 -ml-5 sm:-ml-7' },
+  { src: char05, height: 'h-[118px] sm:h-[148px] md:h-[172px]', delay: '0.64s', flip: true, gap: 'mr-3 sm:mr-6 -ml-5 sm:-ml-7' },
+  { src: char07, height: 'h-[130px] sm:h-[164px] md:h-[192px]', delay: '0.24s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
+  { src: char10, height: 'h-[124px] sm:h-[156px] md:h-[182px]', delay: '0.48s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
+  { src: char12, height: 'h-[106px] sm:h-[134px] md:h-[158px]', delay: '0.14s', flip: true, gap: 'mr-2 sm:mr-5 -ml-5 sm:-ml-7' },
   { src: char03, height: 'h-[128px] sm:h-[162px] md:h-[188px]', delay: '0.38s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
-  { src: char01, height: 'h-[122px] sm:h-[154px] md:h-[180px]', delay: '0.58s', flip: false, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
+  { src: char01, height: 'h-[122px] sm:h-[154px] md:h-[180px]', delay: '0.58s', flip: true, gap: '-mx-5 sm:-mx-7 md:-mx-9' },
   { src: char04, height: 'h-[130px] sm:h-[164px] md:h-[190px]', delay: '0.28s', flip: false, gap: 'mr-3 sm:mr-6 -ml-5 sm:-ml-7' },
 ];
 
