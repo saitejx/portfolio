@@ -49,10 +49,14 @@ export default function Contact() {
     if (!profile.formEndpoint) {
       const subject = encodeURIComponent(`Portfolio Inquiry from ${trimmedName}`);
       const body = encodeURIComponent(`${trimmedMessage}\n\nFrom: ${trimmedName} (${trimmedEmail})`);
-      window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}&su=${subject}&body=${body}`;
+      const opened = window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+      if (!opened) {
+        window.location.href = gmailUrl;
+      }
       setStatus({
         state: 'success',
-        text: 'Opening your email client with the draft.',
+        text: 'Opening Gmail with your pre-filled draft.',
       });
       return;
     }

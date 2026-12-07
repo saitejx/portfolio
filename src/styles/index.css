@@ -32,6 +32,16 @@
     outline: 2px solid #f5f5f5;
     outline-offset: 3px;
   }
+
+  /* Keep browser-autofilled inputs dark */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #0a0a0a inset;
+    -webkit-text-fill-color: #f5f5f5;
+    caret-color: #f5f5f5;
+  }
 }
 
 @keyframes crowd-scroll-left {
