@@ -11,7 +11,7 @@ export const profile = {
   shortName: 'Saiteja',
   // Footer wordmark: 'SAITEJA' or 'TELUKUTLA SAITEJA' (SRS §3.1 open item #4)
   footerWordmark: 'SAITEJA',
-  title: 'SOFTWARE ENGINEER',
+  title: 'Learning. Building. Experimenting.',
   tag: '[ ECE · VLSI & FULL-STACK DEVELOPMENT ]',
   intro:
     "Hi, I'm Saiteja — a B.Tech Electronics and Communication Engineering student building full-stack web apps, embedded hardware companions, and digital design workflows.",

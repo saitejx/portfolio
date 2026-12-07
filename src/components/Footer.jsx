@@ -122,9 +122,9 @@ export default function Footer() {
           <div className="md:col-span-4">
             <p className="text-lg font-bold tracking-tight">{profile.shortName}.</p>
             <p className="mt-2 text-xs text-ink-muted">
-              Software Engineer
+              Learning. Building. Experimenting.
               <br />
-              ECE &amp; Full-Stack Developer
+              B.Tech ECE &amp; Full-Stack
             </p>
           </div>
 

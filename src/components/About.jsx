@@ -152,7 +152,7 @@ export default function About() {
             {profile.shortName}.
           </h2>
           <p className="mt-3 text-sm font-medium text-ink sm:text-base">
-            Software Engineer &amp; B.Tech ECE Student.
+            Learning. Building. Experimenting.
           </p>
           <p className="mt-4 text-xs font-mono uppercase tracking-[0.16em] text-ink-subtle">
             Anurag University · Hyderabad, India
